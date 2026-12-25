@@ -1,0 +1,90 @@
+<!-- Written by open_robots/model.py from robots/mecanum4/profile.json. Do not edit. -->
+<mujoco model="mecanum4">
+  <option timestep="0.001" integrator="implicitfast" cone="elliptic" impratio="10"/>
+  <statistic center="0 0 0.1" extent="0.8"/>
+  <visual><map shadowclip="1.5"/><quality shadowsize="4096"/><headlight ambient=".3 .3 .3" diffuse=".35 .35 .35" specular="0 0 0"/></visual>
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".86 .88 .9" rgb2=".78 .8 .83" width="256" height="256"/>
+    <material name="grid" texture="grid" texrepeat="4 4" texuniform="true"/>
+    <texture type="skybox" builtin="gradient" rgb1="1 1 1" rgb2=".8 .87 .95" width="256" height="256"/>
+  </asset>
+  <worldbody>
+    <geom name="floor" type="plane" size="0 0 1" material="grid" contype="0" conaffinity="1" friction="0.8 0.005 0.0001"/>
+    <body name="base" pos="0 0 0.0762">
+      <freejoint name="base"/>
+      <light mode="trackcom" pos="0 0 2" dir="0 0 -1" directional="true" diffuse=".45 .45 .45" specular=".1 .1 .1"/>
+      <geom type="box" size="0.25 0.14 0.05" pos="0 0 0.05" mass="30" contype="0" conaffinity="0" rgba=".27 .58 .97 1"/>
+      <geom type="box" size="0.02 0.05 0.01" pos="0.22 0 0.1" mass="0" contype="0" conaffinity="0" rgba=".94 .53 .24 1"/>
+      <body name="fl" pos="0.195 0.195 0" quat="1 0 0 0">
+        <joint name="fl" axis="0 1 0" armature="0.01"/>
+        <geom type="cylinder" size="0.0522 0.02" zaxis="0 1 0" mass="0.6" contype="0" conaffinity="0" rgba=".35 .38 .42 1"/>
+        <body pos="0 0 -0.0642" zaxis="-0.707106781 0.707106781 0"><joint name="fl_r0" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0321 0 -0.055598831" zaxis="-0.612372436 0.707106781 0.353553391"><joint name="fl_r1" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.055598831 0 -0.0321" zaxis="-0.353553391 0.707106781 0.612372436"><joint name="fl_r2" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0642 0 0" zaxis="0 0.707106781 0.707106781"><joint name="fl_r3" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.055598831 0 0.0321" zaxis="0.353553391 0.707106781 0.612372436"><joint name="fl_r4" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0321 0 0.055598831" zaxis="0.612372436 0.707106781 0.353553391"><joint name="fl_r5" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0 0 0.0642" zaxis="0.707106781 0.707106781 0"><joint name="fl_r6" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0321 0 0.055598831" zaxis="0.612372436 0.707106781 -0.353553391"><joint name="fl_r7" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.055598831 0 0.0321" zaxis="0.353553391 0.707106781 -0.612372436"><joint name="fl_r8" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0642 0 0" zaxis="0 0.707106781 -0.707106781"><joint name="fl_r9" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.055598831 0 -0.0321" zaxis="-0.353553391 0.707106781 -0.612372436"><joint name="fl_r10" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0321 0 -0.055598831" zaxis="-0.612372436 0.707106781 -0.353553391"><joint name="fl_r11" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+      </body>
+      <body name="fr" pos="0.195 -0.195 0" quat="1 0 0 0">
+        <joint name="fr" axis="0 1 0" armature="0.01"/>
+        <geom type="cylinder" size="0.0522 0.02" zaxis="0 1 0" mass="0.6" contype="0" conaffinity="0" rgba=".35 .38 .42 1"/>
+        <body pos="0 0 -0.0642" zaxis="0.707106781 0.707106781 0"><joint name="fr_r0" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0321 0 -0.055598831" zaxis="0.612372436 0.707106781 -0.353553391"><joint name="fr_r1" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.055598831 0 -0.0321" zaxis="0.353553391 0.707106781 -0.612372436"><joint name="fr_r2" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0642 0 0" zaxis="0 0.707106781 -0.707106781"><joint name="fr_r3" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.055598831 0 0.0321" zaxis="-0.353553391 0.707106781 -0.612372436"><joint name="fr_r4" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0321 0 0.055598831" zaxis="-0.612372436 0.707106781 -0.353553391"><joint name="fr_r5" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0 0 0.0642" zaxis="-0.707106781 0.707106781 0"><joint name="fr_r6" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0321 0 0.055598831" zaxis="-0.612372436 0.707106781 0.353553391"><joint name="fr_r7" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.055598831 0 0.0321" zaxis="-0.353553391 0.707106781 0.612372436"><joint name="fr_r8" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0642 0 0" zaxis="0 0.707106781 0.707106781"><joint name="fr_r9" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.055598831 0 -0.0321" zaxis="0.353553391 0.707106781 0.612372436"><joint name="fr_r10" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0321 0 -0.055598831" zaxis="0.612372436 0.707106781 0.353553391"><joint name="fr_r11" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+      </body>
+      <body name="rl" pos="-0.195 0.195 0" quat="1 0 0 0">
+        <joint name="rl" axis="0 1 0" armature="0.01"/>
+        <geom type="cylinder" size="0.0522 0.02" zaxis="0 1 0" mass="0.6" contype="0" conaffinity="0" rgba=".35 .38 .42 1"/>
+        <body pos="0 0 -0.0642" zaxis="0.707106781 0.707106781 0"><joint name="rl_r0" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0321 0 -0.055598831" zaxis="0.612372436 0.707106781 -0.353553391"><joint name="rl_r1" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.055598831 0 -0.0321" zaxis="0.353553391 0.707106781 -0.612372436"><joint name="rl_r2" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0642 0 0" zaxis="0 0.707106781 -0.707106781"><joint name="rl_r3" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.055598831 0 0.0321" zaxis="-0.353553391 0.707106781 -0.612372436"><joint name="rl_r4" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0321 0 0.055598831" zaxis="-0.612372436 0.707106781 -0.353553391"><joint name="rl_r5" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0 0 0.0642" zaxis="-0.707106781 0.707106781 0"><joint name="rl_r6" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0321 0 0.055598831" zaxis="-0.612372436 0.707106781 0.353553391"><joint name="rl_r7" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.055598831 0 0.0321" zaxis="-0.353553391 0.707106781 0.612372436"><joint name="rl_r8" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0642 0 0" zaxis="0 0.707106781 0.707106781"><joint name="rl_r9" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.055598831 0 -0.0321" zaxis="0.353553391 0.707106781 0.612372436"><joint name="rl_r10" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0321 0 -0.055598831" zaxis="0.612372436 0.707106781 0.353553391"><joint name="rl_r11" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+      </body>
+      <body name="rr" pos="-0.195 -0.195 0" quat="1 0 0 0">
+        <joint name="rr" axis="0 1 0" armature="0.01"/>
+        <geom type="cylinder" size="0.0522 0.02" zaxis="0 1 0" mass="0.6" contype="0" conaffinity="0" rgba=".35 .38 .42 1"/>
+        <body pos="0 0 -0.0642" zaxis="-0.707106781 0.707106781 0"><joint name="rr_r0" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0321 0 -0.055598831" zaxis="-0.612372436 0.707106781 0.353553391"><joint name="rr_r1" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.055598831 0 -0.0321" zaxis="-0.353553391 0.707106781 0.612372436"><joint name="rr_r2" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0642 0 0" zaxis="0 0.707106781 0.707106781"><joint name="rr_r3" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.055598831 0 0.0321" zaxis="0.353553391 0.707106781 0.612372436"><joint name="rr_r4" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="-0.0321 0 0.055598831" zaxis="0.612372436 0.707106781 0.353553391"><joint name="rr_r5" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0 0 0.0642" zaxis="0.707106781 0.707106781 0"><joint name="rr_r6" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0321 0 0.055598831" zaxis="0.612372436 0.707106781 -0.353553391"><joint name="rr_r7" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.055598831 0 0.0321" zaxis="0.353553391 0.707106781 -0.612372436"><joint name="rr_r8" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0642 0 0" zaxis="0 0.707106781 -0.707106781"><joint name="rr_r9" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.055598831 0 -0.0321" zaxis="-0.353553391 0.707106781 -0.612372436"><joint name="rr_r10" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+        <body pos="0.0321 0 -0.055598831" zaxis="-0.612372436 0.707106781 -0.353553391"><joint name="rr_r11" axis="0 0 1" damping="1e-5"/><geom type="ellipsoid" size="0.012 0.012 0.039253025" mass="0.03" contype="1" conaffinity="0" rgba=".15 .16 .18 1"/></body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="fl" joint="fl" kv="20"/>
+    <velocity name="fr" joint="fr" kv="20"/>
+    <velocity name="rl" joint="rl" kv="20"/>
+    <velocity name="rr" joint="rr" kv="20"/>
+  </actuator>
+</mujoco>
