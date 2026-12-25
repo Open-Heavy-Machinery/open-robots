@@ -4,6 +4,7 @@ import hashlib
 import math
 import pathlib
 import sys
+import threading
 
 import mujoco
 import numpy as np
@@ -17,6 +18,27 @@ if mujoco.__version__ != _WANTED:
     sys.exit(f"open-robots needs MuJoCo {_WANTED}, but Python loaded {mujoco.__version__} from {mujoco.__file__}.\n"
              "Activate the virtual environment. If it is active, PYTHONPATH (ROS sets it) is hiding its packages: "
              "run `unset PYTHONPATH`, then `pip install -r requirements.txt` again.")
+
+
+def pose(data, body):
+    """x, y in metres and yaw in radians, in (-pi, pi]."""
+    q = data.xquat[body]
+    yaw = math.atan2(2 * (q[0] * q[3] + q[1] * q[2]), 1 - 2 * (q[2] ** 2 + q[3] ** 2))
+    return data.xpos[body][0], data.xpos[body][1], yaw
+
+
+class Travel:
+    """How far the base has gone forward, to its left and round, each in its own moving frame."""
+
+    def __init__(self, start):
+        self.total, self._last = np.zeros(3), start
+
+    def update(self, now):
+        last, self._last = self._last, now
+        dx, dy = now[0] - last[0], now[1] - last[1]
+        dyaw = math.remainder(now[2] - last[2], 2 * math.pi)
+        c, s = math.cos(last[2] + dyaw / 2), math.sin(last[2] + dyaw / 2)
+        self.total += (c * dx + s * dy, -s * dx + c * dy, dyaw)
 
 
 class Run:
@@ -39,10 +61,7 @@ class Run:
             raise RuntimeError(f"MuJoCo warned at t = {self.data.time:.3f} s: the run is not valid")
 
     def pose(self):
-        """x, y in metres and yaw in radians, in (-pi, pi]."""
-        q = self.data.xquat[self._base]
-        yaw = math.atan2(2 * (q[0] * q[3] + q[1] * q[2]), 1 - 2 * (q[2] ** 2 + q[3] ** 2))
-        return self.data.xpos[self._base][0], self.data.xpos[self._base][1], yaw
+        return pose(self.data, self._base)
 
     def md5(self):
         """Of every position of every step: two runs are the same only if this is."""
@@ -54,17 +73,19 @@ def measure(run, seconds=3.0, settle=1.0):
     dt = run.model.opt.timestep
     for _ in range(round(settle / dt)):
         run.step()
-    total, last = np.zeros(3), run.pose()
+    travel = Travel(run.pose())
     n = round(seconds / dt)
     for _ in range(n):
         run.step()
-        now = run.pose()
-        dx, dy = now[0] - last[0], now[1] - last[1]
-        dyaw = math.remainder(now[2] - last[2], 2 * math.pi)
-        c, s = math.cos(last[2] + dyaw / 2), math.sin(last[2] + dyaw / 2)
-        total += (c * dx + s * dy, -s * dx + c * dy, dyaw)
-        last = now
-    return total / (n * dt)
+        travel.update(run.pose())
+    return travel.total / (n * dt)
+
+
+def wait_for_window():
+    """After closing MuJoCo's window: it does not wait for the window's thread, and exiting before it crashes."""
+    for thread in threading.enumerate():
+        if thread is not threading.current_thread():
+            thread.join(timeout=10)
 
 
 def error_percent(measured, twist, arm):

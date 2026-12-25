@@ -1,0 +1,8 @@
+# An emergency stop at full speed, with the twist still asked for.
+# Without power the base rolls on until a small drag, an estimate, stops it.
+time_s,signal,value
+0.0,enable,1
+0.5,vx_m_s,0.4
+2.5,estop,1
+3.0,estop,0
+8.0,end,0

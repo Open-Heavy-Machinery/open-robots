@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """A robot's profile (robots/<name>/profile.json) and its MuJoCo model.
 
-The model is written from the profile, never by hand:
+The model, and the header that tells the C programs about the wheels, are
+written from the profile, never by hand:
 
-    python -m open_robots.model mecanum4            writes robots/mecanum4/mecanum4.xml
+    python -m open_robots.model mecanum4            writes mecanum4.xml and mecanum4.h
     python -m open_robots.model mecanum4 --check    exit 1 if it is out of date
 
 Each roller is a free-spinning ellipsoid. Its length is chosen so that it
@@ -24,7 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 def paths(name):
     d = ROOT / "robots" / name
-    return d / "profile.json", d / f"{name}.xml"
+    return d / "profile.json", d / f"{name}.xml", d / f"{name}.h"
 
 
 def load_profile(name):
@@ -35,6 +36,11 @@ def wheels(profile):
     r = profile["wheel_radius_m"]["value"]
     return [Wheel(w["name"], w["x_m"], w["y_m"], math.radians(w["heading_deg"]), math.radians(w["roller_deg"]), r)
             for w in profile["wheels"]]
+
+
+def motor_per_wheel(profile):
+    """Turns of each motor for one forward turn of its wheel, with its sign."""
+    return [w["motor_sign"] * profile["gear_ratio"]["value"] for w in profile["wheels"]]
 
 
 def _n(*values):
@@ -89,18 +95,35 @@ def mjcf(profile, free_rollers=True, timestep=0.001):
     return "\n".join(out)
 
 
+def header(profile):
+    """The wheels and their motors, for the C programs."""
+    name = profile["name"]
+    up = name.upper()
+    rows = [f'    {{"{w.name}", {w.x!r}, {w.y!r}, {w.heading!r}, {w.roller!r}, {w.radius!r}, {float(m)!r}, {p["can_node"]}}},'
+            for w, m, p in zip(wheels(profile), motor_per_wheel(profile), profile["wheels"])]
+    return "\n".join([
+        "/* SPDX-License-Identifier: Apache-2.0 */",
+        f"/* Written by open_robots/model.py from robots/{name}/profile.json. Do not edit. */",
+        f"#ifndef OPEN_ROBOTS_{up}_H", f"#define OPEN_ROBOTS_{up}_H", "",
+        '#include "wheel.h"', "",
+        f"#define {up}_WHEELS {len(rows)}",
+        f"#define {up}_VEL_RAMP {float(profile['vel_ramp_rev_s2']['value'])!r} /* rev/s^2 of the motor */", "",
+        "/* name, x and y in m, heading and roller in rad, radius in m, motor turns per wheel turn, CAN node */",
+        f"static const OrWheel {up}[{up}_WHEELS] = {{", *rows, "};", "", "#endif", ""])
+
+
 def main(argv):
     if len(argv) not in (1, 2) or argv[1:] not in ([], ["--check"]):
         sys.exit("usage: python -m open_robots.model <robot> [--check]")
-    profile, xml = load_profile(argv[0]), paths(argv[0])[1]
-    text = mjcf(profile)
-    if argv[1:]:
-        if not xml.exists() or xml.read_text(encoding="utf-8") != text:
-            sys.exit(f"{xml.relative_to(ROOT)} is not what its profile gives: run python -m open_robots.model {argv[0]}")
-        print(f"{xml.relative_to(ROOT)} matches its profile")
-    else:
-        xml.write_text(text, encoding="utf-8")
-        print(f"wrote {xml.relative_to(ROOT)}")
+    profile = load_profile(argv[0])
+    for path, text in zip(paths(argv[0])[1:], (mjcf(profile), header(profile))):
+        if argv[1:]:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                sys.exit(f"{path.relative_to(ROOT)} is not what its profile gives: run python -m open_robots.model {argv[0]}")
+            print(f"{path.relative_to(ROOT)} matches its profile")
+        else:
+            path.write_text(text, encoding="utf-8")
+            print(f"wrote {path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
