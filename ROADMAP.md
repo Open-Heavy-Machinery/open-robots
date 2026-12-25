@@ -8,16 +8,15 @@ The requirement and the acceptance criteria are in [#1](https://github.com/Open-
 
 - [x] `mecanum4` in MuJoCo, with its rollers, following its kinematics within 5 %
 - [x] One inverse kinematics for any base on mecanum or omni wheels
-- [ ] `odrive_s1`: a simulated ODrive S1 that speaks CANSimple
+- [x] `odrive_s1`: a simulated ODrive S1 that speaks CANSimple
 - [ ] The base and its four drives in lockstep, through [open-tick](https://github.com/Open-Heavy-Machinery/open-tick)'s co-simulation link
 - [ ] A reference controller, and the bench in memory and on `vcan`
 
 ## After v0.1
 
-The order is not fixed. A first simulated sensor may come before Gazebo.
-
-- **The same drives moving a robot in Gazebo.** Many teams already run their ROS 2 stack there. Their robot would then move because their controller commanded its motors over CAN, and not because the simulator was told where to go. The simulated drives do not depend on MuJoCo, so that they can be reused here.
-- **More devices:** an IMU first; then a serial link, motors driven by PWM and direction, encoders.
+- **v0.2, the robot senses and fails:** a first IMU, other basic sensors, and the drive's watchdog and errors. A controller can then be tested against a device that stops answering.
+- **v0.3, the same drives moving a robot in Gazebo.** Many teams already run their ROS 2 stack there. Their robot would then move because their controller commanded its motors over CAN, and not because the simulator was told where to go. The simulated drives do not depend on MuJoCo, so that they can be reused here.
+- **Motors driven by PWM and direction,** with encoders.
 - **Bases with three and four omni wheels.** The kinematics cover them already.
 - **Real robots,** with their own meshes and electronics, in a repository of their own: `open-omni`.
 

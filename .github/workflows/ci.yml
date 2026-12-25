@@ -51,3 +51,38 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
           python drive.py --vy 0.3 --measure
           xvfb-run -a -s "-screen 0 1280x800x24" python drive.py --vy 0.3 --seconds 2
+          for i in 1 2 3 4 5; do    # closing the window used to crash, not every time
+            xvfb-run -a -s "-screen 0 1280x800x24" python drive.py --vy 0.3 --seconds 0.2
+          done
+
+  drives:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    name: drives (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Build, and compare our codec with ODrive's
+        run: |
+          cmake -S . -B build -DOR_WERROR=ON -DOR_ODRIVE_CROSSCHECK=ON
+          cmake --build build -j
+          ctest --test-dir build --output-on-failure
+
+      - name: The same tests under the address and undefined behaviour sanitizers
+        run: |
+          cmake -S . -B build-san -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover"
+          cmake --build build-san -j
+          ctest --test-dir build-san --output-on-failure
+
+      - name: Two drives on vcan0, commanded with can-utils
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q can-utils
+          sudo modprobe vcan || { sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" && sudo modprobe vcan; }
+          sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
+          tests/vcan_check.sh build vcan0

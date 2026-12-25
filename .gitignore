@@ -60,3 +60,6 @@ __pycache__/
 
 # Virtual environment
 .venv/
+
+# CMake
+/build/

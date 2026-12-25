@@ -24,6 +24,17 @@ Run these before a pull request. CI runs them on Ubuntu 22.04 and 24.04.
 | `python tests/test_rollers.py` | the base follows its kinematics within 5 %, cannot move sideways with its rollers fixed, and repeats bit for bit |
 | `python drive.py --vy 0.3 --seconds 2` | a window shows the base sliding to its left, then closes |
 
+The drives are C. Their checks do not need Python:
+
+```bash
+git submodule update --init
+cmake -S . -B build -DOR_WERROR=ON -DOR_ODRIVE_CROSSCHECK=ON && cmake --build build
+ctest --test-dir build --output-on-failure
+tests/vcan_check.sh build vcan0      # needs can-utils and a vcan0
+```
+
+`OR_ODRIVE_CROSSCHECK` downloads the codec that ODrive publishes and compares ours with it, message by message.
+
 ## Add or change a robot
 
 1. **Edit the profile, not the model.** `robots/<name>/profile.json` holds the numbers; `python -m open_robots.model <name>` writes the MuJoCo model from it.
