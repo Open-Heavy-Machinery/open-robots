@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Drive a robot with a constant twist: in MuJoCo's window, or measured without one.
 
-    "$PY" drive.py --vy 0.3            0.3 m/s to the left, in a window
-    "$PY" drive.py --vy 0.3 --measure  no window: prints the motion against the kinematics
+    python drive.py --vy 0.3            0.3 m/s to the left, in a window
+    python drive.py --vy 0.3 --measure  no window: prints the motion against the kinematics
 """
 import argparse
 import math

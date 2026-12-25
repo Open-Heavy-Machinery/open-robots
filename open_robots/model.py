@@ -3,8 +3,8 @@
 
 The model is written from the profile, never by hand:
 
-    "$PY" -m open_robots.model mecanum4            writes robots/mecanum4/mecanum4.xml
-    "$PY" -m open_robots.model mecanum4 --check    exit 1 if it is out of date
+    python -m open_robots.model mecanum4            writes robots/mecanum4/mecanum4.xml
+    python -m open_robots.model mecanum4 --check    exit 1 if it is out of date
 
 Each roller is a free-spinning ellipsoid. Its length is chosen so that it
 follows the wheel's round envelope at the contact: a^2 = b (R - b) / sin^2(roller),
