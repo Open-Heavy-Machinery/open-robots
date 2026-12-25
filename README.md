@@ -2,7 +2,7 @@
 
 Simulated robots you drive as you would drive the real one: by commanding their motors. The first is a four-wheel mecanum base in [MuJoCo](https://mujoco.org), with every roller modelled. It is part of [Open Heavy Machinery](https://open-heavy-machinery.github.io).
 
-**It is early.** Today the base moves when you give its wheels a speed. Commanding it over CAN, through simulated ODrive motor controllers, is what [v0.1](https://github.com/Open-Heavy-Machinery/open-robots/issues/1) is for. Anything marked *(planned)* does not exist yet.
+**It is early.** Today there are two separate pieces: a base that moves when you give its wheels a speed, and simulated ODrive motor controllers that you command over CAN. Joining them is what [v0.1](https://github.com/Open-Heavy-Machinery/open-robots/issues/1) is for. Anything marked *(planned)* does not exist yet.
 
 ![The mecanum4 base in MuJoCo: a blue box on four wheels, each with twelve black rollers at 45 degrees](docs/images/mecanum4.png)
 
@@ -23,6 +23,28 @@ python drive.py --vy 0.3 --measure   # no window: compares the motion with the k
 
 **If you use ROS,** run `unset PYTHONPATH` before `pip install`, and in every terminal where you use open-robots. ROS sets it, and it hides the packages of the virtual environment. `drive.py` stops and says so if it finds another MuJoCo.
 
+## Command a drive over CAN
+
+You need CMake, a C compiler and `can-utils`. Creating the virtual bus needs sudo, once per boot:
+
+```bash
+git submodule update --init
+cmake -S . -B build && cmake --build build
+sudo modprobe vcan && sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
+
+build/odrive-s1-sim vcan0 --node 40
+```
+
+In another terminal, command it as you would a real ODrive:
+
+```bash
+cansend vcan0 507#0800000000000000   # closed loop control
+cansend vcan0 50D#0000004000000000   # 2 rev/s
+candump vcan0,509:7FF                # its position and speed, every 10 ms
+```
+
+The motor is an ideal shaft with no load. [What the drive simulates, and what it does not](drives/odrive_s1/README.md).
+
 ## What it is for
 
 A robot fails for many reasons at once: a loose connector, a wrong sign, a late message. In simulation the hardware is known to be good. A failure there is in the logic, and you can repeat it.
@@ -31,7 +53,7 @@ open-robots is built from parts, so that a new robot is a new combination and no
 
 | Part | Today | Next *(planned)* |
 |---|---|---|
-| **Actuators and sensors**, each a simulated device with a profile of its numbers | ideal speed servos | ODrive S1 over CAN; later, PWM motors with encoders, and an IMU |
+| **Actuators and sensors**, each a simulated device with a profile of its numbers | ideal speed servos; `odrive_s1`, over CAN | an IMU; PWM motors with encoders |
 | **Robots**, which combine them | `mecanum4` | bases with three and four omni wheels |
 | **Reference controllers**, so everything runs before you bring yours | the inverse kinematics of any base on mecanum or omni wheels | a controller on the bus |
 
@@ -57,7 +79,7 @@ flowchart LR
     style sim fill:#4493f811,stroke:#4493f8,stroke-dasharray:6 6
 ```
 
-*Your controller (orange) against the simulated robot (blue). The boxes with the thick grey border are this repository. Only the mecanum base exists today.*
+*Your controller (orange) against the simulated robot (blue). The boxes with the thick grey border are this repository. The drives and the base exist today; the lockstep between them does not.*
 
 ## How far to trust it
 
