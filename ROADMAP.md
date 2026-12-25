@@ -4,7 +4,7 @@ What is being built now is in the family's [public roadmap](https://github.com/o
 
 ## v0.1: a robot that moves over CAN
 
-The requirement and the acceptance criteria are in [#1](https://github.com/Open-Heavy-Machinery/open-robots/issues/1).
+**Status: done** (2026-12-25). The requirement, the acceptance criteria and the evidence for each are in [#1](https://github.com/Open-Heavy-Machinery/open-robots/issues/1). Nothing has been compared with a real robot or a real ODrive yet.
 
 - [x] `mecanum4` in MuJoCo, with its rollers, following its kinematics within 5 %
 - [x] One inverse kinematics for any base on mecanum or omni wheels
@@ -12,9 +12,18 @@ The requirement and the acceptance criteria are in [#1](https://github.com/Open-
 - [x] The base and its four drives in lockstep, through [open-tick](https://github.com/Open-Heavy-Machinery/open-tick)'s co-simulation link
 - [x] A reference controller, and the bench in memory and on `vcan`
 
+**What it asked of open-tick.** It runs on the released `v0.6.0`, the same as open-crank, and forced no change. It met two limits:
+
+- **The oracle takes only CAN frames.** The base's own motion is on no bus, so `mecanum4-sim` hands it to the oracle in a private frame.
+- **Frames with the RTR bit are skipped.** A controller has to ask a drive with an empty payload instead, which ODrive also accepts.
+
 ## After v0.1
 
-- **v0.2, the robot senses and fails:** a first IMU, other basic sensors, and the drive's watchdog and errors. A controller can then be tested against a device that stops answering.
+- **v0.2, the robot senses and fails.** A controller can then be tested against a device that is wrong, late or silent. Its acceptance criteria are still to be written. It would bring:
+  - an IMU on a serial link, with noise, drift and delay, that can also go silent;
+  - distance sensors (time-of-flight);
+  - limit switches or bumpers, from MuJoCo's contacts;
+  - the drive's watchdog and errors.
 - **v0.3, the same drives moving a robot in Gazebo.** Many teams already run their ROS 2 stack there. Their robot would then move because their controller commanded its motors over CAN, and not because the simulator was told where to go. The simulated drives do not depend on MuJoCo, so that they can be reused here.
 - **Motors driven by PWM and direction,** with encoders.
 - **Bases with three and four omni wheels.** The kinematics cover them already.
