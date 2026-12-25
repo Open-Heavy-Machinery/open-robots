@@ -30,10 +30,12 @@
 /** @brief Command IDs. */
 typedef enum {
     CS_CMD_HEARTBEAT = 0x01,             /**< drive to host */
+    CS_CMD_ESTOP = 0x02,                 /**< host to drive */
     CS_CMD_SET_AXIS_STATE = 0x07,        /**< host to drive */
     CS_CMD_GET_ENCODER_ESTIMATES = 0x09, /**< drive to host */
     CS_CMD_SET_CONTROLLER_MODE = 0x0B,   /**< host to drive */
-    CS_CMD_SET_INPUT_VEL = 0x0D          /**< host to drive */
+    CS_CMD_SET_INPUT_VEL = 0x0D,         /**< host to drive */
+    CS_CMD_CLEAR_ERRORS = 0x18           /**< host to drive */
 } CsCmd;
 
 /** @brief ODrive.Axis.AxisState, the values used here. */
@@ -43,6 +45,13 @@ typedef enum {
     CS_STATE_CLOSED_LOOP_CONTROL = 8
 } CsAxisState;
 
+/** @brief ODrive.Error, the value used here. */
+#define CS_ERROR_ESTOP_REQUESTED 0x02000000U
+
+/** @brief ODrive.ProcedureResult, the values used here. */
+#define CS_RESULT_SUCCESS 0U
+#define CS_RESULT_DISARMED 3U /**< "a fault was encountered and the axis has been disarmed" */
+
 /** @brief ODrive.Controller.ControlMode, the value used here. */
 #define CS_CONTROL_VELOCITY 2U
 
@@ -51,7 +60,7 @@ typedef enum {
 #define CS_INPUT_VEL_RAMP 2U    /**< the setpoint moves to the input at vel_ramp_rate */
 
 typedef struct {
-    uint32_t axis_error;
+    uint32_t axis_error; /**< the active errors and the reason of the last disarm */
     uint8_t axis_state;
     uint8_t procedure_result;
     bool trajectory_done;
@@ -80,13 +89,15 @@ static inline uint32_t cs_cmd(const OtkCanFrame *f) {
     return f->id & CS_CMD_MASK;
 }
 
-/** @name Encoders: every payload is 8 bytes, unused ones are 0.
+/** @name Encoders: payloads are 8 bytes, unused ones 0; Estop has none, Clear_Errors 1.
  * @{ */
 OtkCanFrame cs_encode_heartbeat(uint8_t node, const CsHeartbeat *m);
+OtkCanFrame cs_encode_estop(uint8_t node);
 OtkCanFrame cs_encode_set_axis_state(uint8_t node, uint32_t requested_state);
 OtkCanFrame cs_encode_encoder_estimates(uint8_t node, const CsEncoderEstimates *m);
 OtkCanFrame cs_encode_set_controller_mode(uint8_t node, const CsControllerMode *m);
 OtkCanFrame cs_encode_set_input_vel(uint8_t node, const CsInputVel *m);
+OtkCanFrame cs_encode_clear_errors(uint8_t node);
 /** @brief Asks for a Get_ message or a heartbeat: the same ID, no payload. */
 OtkCanFrame cs_encode_request(uint8_t node, CsCmd cmd);
 /** @} */

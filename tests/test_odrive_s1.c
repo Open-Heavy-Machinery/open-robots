@@ -147,11 +147,35 @@ static void test_nothing_is_dropped_in_silence(void) {
     CHECK(b.d.malformed == 3U);
     send(&b, cs_encode_set_controller_mode(NODE, &(CsControllerMode){3U, 1U})); /* position control */
     send(&b, cs_encode_set_axis_state(NODE, 3U));                               /* calibration */
-    f = cs_encode_request(NODE, (CsCmd)0x02);                                   /* Estop: v0.2 */
+    f = cs_encode_request(NODE, (CsCmd)0x17);                                   /* bus voltage and current */
     send(&b, f);
-    CHECK(b.d.unsupported == 3U && b.d.last_unsupported_id == 0x502U);
+    CHECK(b.d.unsupported == 3U && b.d.last_unsupported_id == 0x517U);
     run(&b, 300);
     CHECK(b.cmd.powered && b.cmd.vel_rev_s == 1.0);
+}
+
+static void test_estop(void) {
+    Bench b;
+    start(&b, CS_INPUT_VEL_RAMP);
+    send(&b, cs_encode_estop(NODE)); /* already idle: nothing to disarm */
+    run(&b, 100);
+    CHECK(b.heartbeat.axis_error == 0U);
+    close_loop(&b);
+    drive_at(&b, 2.0f);
+    run(&b, 500);
+    send(&b, cs_encode_estop(CS_NODE_BROADCAST));
+    run(&b, 1);
+    CHECK(!b.cmd.powered); /* in the same step */
+    drive_at(&b, 2.0f);
+    run(&b, 100);
+    CHECK(!b.cmd.powered && b.heartbeat.axis_state == CS_STATE_IDLE);
+    CHECK(b.heartbeat.axis_error == CS_ERROR_ESTOP_REQUESTED && b.heartbeat.procedure_result == CS_RESULT_DISARMED);
+    close_loop(&b); /* ODrive: the reason "does not prevent the axis from getting re-armed" */
+    run(&b, 100);
+    CHECK(b.cmd.powered && b.heartbeat.axis_error == CS_ERROR_ESTOP_REQUESTED);
+    send(&b, cs_encode_clear_errors(NODE));
+    run(&b, 100);
+    CHECK(b.cmd.powered && b.heartbeat.axis_error == 0U && b.heartbeat.procedure_result == CS_RESULT_SUCCESS);
 }
 
 static void test_requests(void) {
@@ -200,6 +224,7 @@ int main(void) {
     test_idle_lets_go();
     test_addressing();
     test_nothing_is_dropped_in_silence();
+    test_estop();
     test_requests();
     test_bad_configurations();
     CHECK(one_run() == one_run());

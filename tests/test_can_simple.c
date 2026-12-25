@@ -41,6 +41,11 @@ int main(void) {
     CsEncoderEstimates e;
     CHECK(!cs_decode_encoder_estimates(&f, &e)); /* CANSimple has 11-bit identifiers only */
 
+    f = cs_encode_estop(40);
+    CHECK(same(&f, 0x502, 0, ""));
+    f = cs_encode_clear_errors(40);
+    CHECK(same(&f, 0x518, 1, "\0"));
+
     f = cs_encode_request(36, CS_CMD_GET_ENCODER_ESTIMATES);
     CHECK(same(&f, 0x489, 0, ""));
     printf("test_can_simple: %s\n", failures == 0 ? "pass" : "FAIL");

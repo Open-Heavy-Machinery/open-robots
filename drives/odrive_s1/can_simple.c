@@ -77,6 +77,14 @@ OtkCanFrame cs_encode_set_input_vel(uint8_t node, const CsInputVel *m) {
     return f;
 }
 
+OtkCanFrame cs_encode_estop(uint8_t node) {
+    return frame(node, CS_CMD_ESTOP, 0);
+}
+
+OtkCanFrame cs_encode_clear_errors(uint8_t node) {
+    return frame(node, CS_CMD_CLEAR_ERRORS, 1); /* byte 0, identify: 0, do not blink the LED */
+}
+
 OtkCanFrame cs_encode_request(uint8_t node, CsCmd cmd) {
     return frame(node, cmd, 0);
 }

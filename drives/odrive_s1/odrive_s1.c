@@ -37,7 +37,8 @@ static void set_state(OdriveS1 *d, const OtkCanFrame *f, uint32_t requested) {
     case CS_STATE_CLOSED_LOOP_CONTROL:
         if (d->state != CS_STATE_CLOSED_LOOP_CONTROL) {
             d->vel_setpoint = d->shaft_vel; /* the ramp starts from the shaft's own speed */
-            d->state = CS_STATE_CLOSED_LOOP_CONTROL;
+            d->state = CS_STATE_CLOSED_LOOP_CONTROL; /* a past disarm_reason does not prevent it */
+            d->procedure_result = CS_RESULT_SUCCESS;
         }
         break;
     default: /* calibration, homing... */
@@ -53,6 +54,19 @@ void odrive_s1_receive(OdriveS1 *d, const OtkCanFrame *f) {
         return;
     }
     switch (cs_cmd(f)) {
+    case CS_CMD_ESTOP:
+        if (d->state != CS_STATE_IDLE) {
+            d->state = CS_STATE_IDLE;
+            d->disarm_reason = CS_ERROR_ESTOP_REQUESTED;
+            d->procedure_result = CS_RESULT_DISARMED;
+        }
+        d->accepted++;
+        return;
+    case CS_CMD_CLEAR_ERRORS:
+        d->disarm_reason = 0U;
+        d->procedure_result = CS_RESULT_SUCCESS;
+        d->accepted++;
+        return;
     case CS_CMD_SET_AXIS_STATE: {
         uint32_t requested;
         if (!cs_decode_set_axis_state(f, &requested)) {
@@ -133,7 +147,7 @@ OdriveS1Command odrive_s1_step(OdriveS1 *d, OtkNs dt, const OdriveS1Shaft *shaft
     }
 
     if (due(d->now, &d->next_heartbeat, d->cfg.heartbeat_ms) || d->heartbeat_asked) {
-        const CsHeartbeat m = {.axis_state = (uint8_t)d->state};
+        const CsHeartbeat m = {d->disarm_reason, (uint8_t)d->state, d->procedure_result, false};
         const OtkCanFrame f = cs_encode_heartbeat(d->cfg.node_id, &m);
         (void)otk_can_queue_push(tx, &f); /* the queue counts what it loses */
         d->heartbeat_asked = false;

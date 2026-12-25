@@ -56,6 +56,8 @@ typedef struct {
     OdriveS1Config cfg;
     CsControllerMode mode;
     CsAxisState state;
+    uint32_t disarm_reason;  /**< CS_ERROR_*: why it last let go by itself, until cleared */
+    uint8_t procedure_result; /**< CS_RESULT_* */
     double input_vel;     /**< rev/s, the last one commanded */
     double vel_setpoint;  /**< rev/s, after the ramp */
     double shaft_vel;     /**< rev/s, at the last step */

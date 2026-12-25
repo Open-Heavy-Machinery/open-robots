@@ -33,6 +33,13 @@ int main() {
     CHECK(CS_INPUT_PASSTHROUGH == INPUT_MODE_PASSTHROUGH);
     CHECK(CS_INPUT_VEL_RAMP == INPUT_MODE_VEL_RAMP);
 
+    CHECK(CS_ERROR_ESTOP_REQUESTED == static_cast<uint32_t>(ODRIVE_ERROR_ESTOP_REQUESTED));
+    CHECK(CS_RESULT_SUCCESS == static_cast<uint32_t>(PROCEDURE_RESULT_SUCCESS));
+    CHECK(CS_RESULT_DISARMED == static_cast<uint32_t>(PROCEDURE_RESULT_DISARMED));
+    CHECK((cs_encode_estop(1).id & CS_CMD_MASK) == Estop_msg_t::cmd_id);
+    CHECK(cs_encode_estop(1).len == Estop_msg_t::msg_length);
+    same(cs_encode_clear_errors(1), Clear_Errors_msg_t());
+
     std::mt19937 rng(1);
     std::uniform_real_distribution<float> real(-1000.0f, 1000.0f);
     const int rounds = 10000;
@@ -77,6 +84,6 @@ int main() {
         CHECK(cs_decode_set_input_vel(&vf, &back) && back.vel_rev_s == iv.Input_Vel &&
               back.torque_ff_nm == iv.Input_Torque_FF);
     }
-    std::printf("crosscheck_odrive: %s, 5 messages, %d rounds\n", failures == 0 ? "pass" : "FAIL", rounds);
+    std::printf("crosscheck_odrive: %s, 7 messages, %d rounds\n", failures == 0 ? "pass" : "FAIL", rounds);
     return failures != 0;
 }
