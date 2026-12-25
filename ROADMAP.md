@@ -14,10 +14,10 @@ The requirement and the acceptance criteria are in [#1](https://github.com/Open-
 
 ## After v0.1
 
-The first is the likely next step; the rest have no fixed order.
+The order is not fixed. A first simulated sensor may come before Gazebo.
 
 - **The same drives moving a robot in Gazebo.** Many teams already run their ROS 2 stack there. Their robot would then move because their controller commanded its motors over CAN, and not because the simulator was told where to go. The simulated drives do not depend on MuJoCo, so that they can be reused here.
-- **More devices:** an IMU, a serial link, motors driven by PWM and direction, encoders.
+- **More devices:** an IMU first; then a serial link, motors driven by PWM and direction, encoders.
 - **Bases with three and four omni wheels.** The kinematics cover them already.
 - **Real robots,** with their own meshes and electronics, in a repository of their own: `open-omni`.
 
