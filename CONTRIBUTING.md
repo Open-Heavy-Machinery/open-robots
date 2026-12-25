@@ -1,0 +1,33 @@
+# Contributing to open-robots
+
+Pull requests are welcome, from people and from AI agents.
+
+## Set up
+
+```bash
+PY=$(tools/install.sh)      # a venv in ~/.cache/open-robots, every package pinned by SHA-256, no sudo
+```
+
+Always run the scripts with `"$PY"`. It ignores `PYTHONPATH` and your user packages, which can hold another MuJoCo (ROS sets a `PYTHONPATH`).
+
+## Check
+
+Run these before a pull request. CI runs them on Ubuntu 22.04 and 24.04.
+
+| Command | Passes when |
+|---|---|
+| `"$PY" -m open_robots.model mecanum4 --check` | the model matches its profile |
+| `"$PY" tests/test_kinematics.py` | the one formula matches each base's own |
+| `"$PY" tests/test_rollers.py` | the base follows its kinematics within 5 %, cannot move sideways with its rollers fixed, and repeats bit for bit |
+| `"$PY" drive.py --vy 0.3 --seconds 2` | a window shows the base sliding to its left, then closes |
+
+## Add or change a robot
+
+1. **Edit the profile, not the model.** `robots/<name>/profile.json` holds the numbers; `"$PY" -m open_robots.model <name>` writes the MuJoCo model from it.
+2. **Say where each number comes from.** Give its source, or mark it `estimate`.
+3. **Do not loosen a tolerance to make a run pass.** Find out why it fails, or say that it does.
+4. **Claim nothing stronger than the code.** What does not exist yet is marked *(planned)*.
+
+## Pull requests
+
+Write in English and fill in the template: what changes, the checks with their results, what is left out. If an AI agent helped, say so with an `Assisted by:` trailer. A pull request is ready for review once CI is green on its last commit.

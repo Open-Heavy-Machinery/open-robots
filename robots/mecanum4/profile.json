@@ -1,0 +1,25 @@
+{
+  "name": "mecanum4",
+  "description": "A generic four-wheel mecanum base. No robot's meshes, no robot's masses.",
+  "sources": {
+    "rbrgs": "RoBorregos/home-custom-base, firmware/STM32H7_OMNIBASE_CAN_BNO085/CM7/Core/Src/main.c, StartODriveTask (read 2026-12-25): radius, x_offset, y_offset",
+    "estimate": "No source: a plausible value, chosen by open-robots. tests/test_rollers.py shows how little the motion depends on the mass and the friction."
+  },
+  "wheel_radius_m": {"value": 0.0762, "source": "rbrgs"},
+  "wheels": [
+    {"name": "fl", "x_m": 0.195, "y_m": 0.195, "heading_deg": 0, "roller_deg": -45},
+    {"name": "fr", "x_m": 0.195, "y_m": -0.195, "heading_deg": 0, "roller_deg": 45},
+    {"name": "rl", "x_m": -0.195, "y_m": 0.195, "heading_deg": 0, "roller_deg": 45},
+    {"name": "rr", "x_m": -0.195, "y_m": -0.195, "heading_deg": 0, "roller_deg": -45}
+  ],
+  "wheels_source": "rbrgs",
+  "rollers_per_wheel": {"value": 12, "source": "estimate"},
+  "roller_radius_m": {"value": 0.012, "source": "estimate"},
+  "roller_mass_kg": {"value": 0.03, "source": "estimate"},
+  "hub_mass_kg": {"value": 0.6, "source": "estimate"},
+  "hub_armature_kgm2": {"value": 0.01, "source": "estimate"},
+  "body_mass_kg": {"value": 30, "source": "estimate"},
+  "body_half_size_m": {"value": [0.25, 0.14, 0.05], "source": "estimate"},
+  "floor_friction": {"value": 0.8, "source": "estimate"},
+  "servo_gain_nms": {"value": 20, "source": "estimate"}
+}

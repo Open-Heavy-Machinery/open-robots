@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Both ends of the lock's Python range: 3.10 on 22.04, 3.12 on 24.04.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    name: install and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The lock matches PyPI's hashes
+        run: python3 -I tools/update_lock.py --check
+
+      - name: Install, on a clean machine
+        run: |
+          PY=$(tools/install.sh)    # an assignment keeps the exit status: a failed install fails here
+          echo "PY=$PY" >> "$GITHUB_ENV"
+
+      - name: The model matches its profile
+        run: '"$PY" -m open_robots.model mecanum4 --check'
+
+      - name: Kinematics
+        run: '"$PY" tests/test_kinematics.py'
+
+      - name: The base follows its kinematics (tolerance 5 %)
+        run: '"$PY" tests/test_rollers.py'
+
+      - name: The README's commands, the window under Xvfb
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
+          "$PY" drive.py --vy 0.3 --measure
+          xvfb-run -a -s "-screen 0 1280x800x24" "$PY" drive.py --vy 0.3 --seconds 2
