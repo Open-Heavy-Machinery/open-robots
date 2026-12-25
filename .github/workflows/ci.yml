@@ -27,20 +27,27 @@ jobs:
 
       - name: Install, on a clean machine
         run: |
-          PY=$(tools/install.sh)    # an assignment keeps the exit status: a failed install fails here
-          echo "PY=$PY" >> "$GITHUB_ENV"
+          python3 -m venv .venv && source .venv/bin/activate
+          pip install -r requirements.txt
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"    # activated for the steps below
+
+      - name: Another MuJoCo on PYTHONPATH is refused, not used
+        run: |
+          mkdir -p "$RUNNER_TEMP/other/mujoco" && echo '__version__ = "3.1.6"' > "$RUNNER_TEMP/other/mujoco/__init__.py"
+          ! PYTHONPATH="$RUNNER_TEMP/other" python drive.py --vy 0.3 --measure 2> refused.txt
+          grep 'unset PYTHONPATH' refused.txt
 
       - name: The model matches its profile
-        run: '"$PY" -m open_robots.model mecanum4 --check'
+        run: python -m open_robots.model mecanum4 --check
 
       - name: Kinematics
-        run: '"$PY" tests/test_kinematics.py'
+        run: python tests/test_kinematics.py
 
       - name: The base follows its kinematics (tolerance 5 %)
-        run: '"$PY" tests/test_rollers.py'
+        run: python tests/test_rollers.py
 
       - name: The README's commands, the window under Xvfb
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
-          "$PY" drive.py --vy 0.3 --measure
-          xvfb-run -a -s "-screen 0 1280x800x24" "$PY" drive.py --vy 0.3 --seconds 2
+          python drive.py --vy 0.3 --measure
+          xvfb-run -a -s "-screen 0 1280x800x24" python drive.py --vy 0.3 --seconds 2

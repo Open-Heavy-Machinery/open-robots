@@ -2,11 +2,21 @@
 """Runs a robot's model with a constant twist and measures how it moves."""
 import hashlib
 import math
+import pathlib
+import sys
 
 import mujoco
 import numpy as np
 
 from .kinematics import wheel_speeds
+
+_WANTED = next(line.split("==")[1].split()[0]
+               for line in (pathlib.Path(__file__).parents[1] / "requirements.txt").read_text().splitlines()
+               if line.startswith("mujoco=="))
+if mujoco.__version__ != _WANTED:
+    sys.exit(f"open-robots needs MuJoCo {_WANTED}, but Python loaded {mujoco.__version__} from {mujoco.__file__}.\n"
+             "Activate the virtual environment. If it is active, PYTHONPATH (ROS sets it) is hiding its packages: "
+             "run `unset PYTHONPATH`, then `pip install -r requirements.txt` again.")
 
 
 class Run:

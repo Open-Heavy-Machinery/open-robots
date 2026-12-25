@@ -12,12 +12,16 @@ On Linux, with CPython 3.10 to 3.12:
 
 ```bash
 git clone https://github.com/Open-Heavy-Machinery/open-robots.git && cd open-robots
-PY=$(tools/install.sh)              # installs once into ~/.cache/open-robots, then only checks
-"$PY" drive.py --vy 0.3             # slides to the left at 0.3 m/s, in a window
-"$PY" drive.py --vy 0.3 --measure   # no window: compares the motion with the kinematics
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+python drive.py --vy 0.3             # slides to the left at 0.3 m/s, in a window
+python drive.py --vy 0.3 --measure   # no window: compares the motion with the kinematics
 ```
 
-`--vx` is forward, `--vy` is to the left and `--wz` turns; combine them as you like. `tools/install.sh` installs MuJoCo 3.17.0 and NumPy, pinned by SHA-256, without sudo.
+`--vx` is forward, `--vy` is to the left and `--wz` turns; combine them as you like.
+
+**If you use ROS,** run `unset PYTHONPATH` before `pip install`, and in every terminal where you use open-robots. ROS sets it, and it hides the packages of the virtual environment. `drive.py` stops and says so if it finds another MuJoCo.
 
 ## What it is for
 
