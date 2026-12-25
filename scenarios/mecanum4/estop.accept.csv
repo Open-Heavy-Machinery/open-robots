@@ -1,0 +1,4 @@
+id,from,until,tolerance_ms,condition,text
+A1,0.5,estop=1,0,drives_on == 4 && drives_estopped == 0,the four drives are in closed loop control
+E1,estop=1+110ms,end,0,drives_on == 0 && drives_estopped == 4,every drive let go and says why by its next heartbeat
+E2,7.0,end,0,base_vx >= -0.02 && base_vx <= 0.02,the base stays stopped although the twist and enable are still on

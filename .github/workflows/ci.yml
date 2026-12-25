@@ -86,3 +86,37 @@ jobs:
           sudo modprobe vcan || { sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" && sudo modprobe vcan; }
           sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
           tests/vcan_check.sh build vcan0
+
+  base:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    name: the base over CAN (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install and build, as the README says
+        run: |
+          python3 -m venv .venv && source .venv/bin/activate
+          pip install -r requirements.txt
+          cmake -S . -B build -DOR_WERROR=ON && cmake --build build -j
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: In memory, graded, twice the same
+        run: tests/base_check.sh build
+
+      - name: On vcan0, the controller in another process
+        run: |
+          sudo modprobe vcan || { sudo apt-get update -q && sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" && sudo modprobe vcan; }
+          sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
+          tests/base_check.sh build vcan0
+
+      - name: The window, under Xvfb
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
+          xvfb-run -a -s "-screen 0 1280x800x24" build/mecanum4-sim --view --scenario scenarios/mecanum4/estop.csv

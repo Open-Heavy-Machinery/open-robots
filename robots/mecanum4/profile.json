@@ -2,17 +2,20 @@
   "name": "mecanum4",
   "description": "A generic four-wheel mecanum base. No robot's meshes, no robot's masses.",
   "sources": {
-    "rbrgs": "RoBorregos/home-custom-base, firmware/STM32H7_OMNIBASE_CAN_BNO085/CM7/Core/Src/main.c, StartODriveTask (read 2026-12-25): radius, x_offset, y_offset",
+    "rbrgs": "RoBorregos/home-custom-base, firmware/STM32H7_OMNIBASE_CAN_BNO085/CM7/Core/Src/main.c, StartODriveTask (read 2026-12-25): radius, x_offset, y_offset, node IDs, gear ratio, wheel_sign, ODRIVE_STARTUP_VEL_RAMP_RATE",
     "estimate": "No source: a plausible value, chosen by open-robots. tests/test_rollers.py shows how little the motion depends on the mass and the friction."
   },
   "wheel_radius_m": {"value": 0.0762, "source": "rbrgs"},
   "wheels": [
-    {"name": "fl", "x_m": 0.195, "y_m": 0.195, "heading_deg": 0, "roller_deg": -45},
-    {"name": "fr", "x_m": 0.195, "y_m": -0.195, "heading_deg": 0, "roller_deg": 45},
-    {"name": "rl", "x_m": -0.195, "y_m": 0.195, "heading_deg": 0, "roller_deg": 45},
-    {"name": "rr", "x_m": -0.195, "y_m": -0.195, "heading_deg": 0, "roller_deg": -45}
+    {"name": "fl", "x_m": 0.195, "y_m": 0.195, "heading_deg": 0, "roller_deg": -45, "can_node": 40, "motor_sign": -1},
+    {"name": "fr", "x_m": 0.195, "y_m": -0.195, "heading_deg": 0, "roller_deg": 45, "can_node": 34, "motor_sign": 1},
+    {"name": "rl", "x_m": -0.195, "y_m": 0.195, "heading_deg": 0, "roller_deg": 45, "can_node": 33, "motor_sign": -1},
+    {"name": "rr", "x_m": -0.195, "y_m": -0.195, "heading_deg": 0, "roller_deg": -45, "can_node": 36, "motor_sign": 1}
   ],
   "wheels_source": "rbrgs",
+  "gear_ratio": {"value": 9, "source": "rbrgs"},
+  "vel_ramp_rev_s2": {"value": 40, "source": "rbrgs"},
+  "unpowered_drag_nms": {"value": 0.05, "source": "estimate"},
   "rollers_per_wheel": {"value": 12, "source": "estimate"},
   "roller_radius_m": {"value": 0.012, "source": "estimate"},
   "roller_mass_kg": {"value": 0.03, "source": "estimate"},

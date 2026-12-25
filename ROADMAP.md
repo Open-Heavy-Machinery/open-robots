@@ -9,8 +9,8 @@ The requirement and the acceptance criteria are in [#1](https://github.com/Open-
 - [x] `mecanum4` in MuJoCo, with its rollers, following its kinematics within 5 %
 - [x] One inverse kinematics for any base on mecanum or omni wheels
 - [x] `odrive_s1`: a simulated ODrive S1 that speaks CANSimple
-- [ ] The base and its four drives in lockstep, through [open-tick](https://github.com/Open-Heavy-Machinery/open-tick)'s co-simulation link
-- [ ] A reference controller, and the bench in memory and on `vcan`
+- [x] The base and its four drives in lockstep, through [open-tick](https://github.com/Open-Heavy-Machinery/open-tick)'s co-simulation link
+- [x] A reference controller, and the bench in memory and on `vcan`
 
 ## After v0.1
 

@@ -1,0 +1,14 @@
+# What any controller must get from the base in axes.csv. The base's motion is
+# the simulator's own, averaged over the last second. The 5 % is
+# open-robots #1's, fixed before the first run; turning counts as the speed of
+# a wheel, 0.276 m from the centre. Not to be loosened to make a run pass.
+id,from,until,tolerance_ms,condition,text
+A1,0.5,end-200ms,0,drives_on == 4,the four drives stay in closed loop control
+X1,vx_m_s=0.4+2000ms,vx_m_s=0,0,base_vx >= 0.38 && base_vx <= 0.42,forward at 0.4 m/s within 5 %
+X2,vx_m_s=0.4+2000ms,vx_m_s=0,0,base_vy >= -0.02 && base_vy <= 0.02 && base_wz >= -0.0725 && base_wz <= 0.0725,and nowhere else
+S1,vx_m_s=0+1400ms,vy_m_s=0.4,0,base_vx >= -0.002 && base_vx <= 0.002,it stops
+Y1,vy_m_s=0.4+2000ms,8.0,0,base_vy >= 0.38 && base_vy <= 0.42,to the left at 0.4 m/s within 5 %
+Y2,vy_m_s=0.4+2000ms,8.0,0,base_vx >= -0.02 && base_vx <= 0.02 && base_wz >= -0.0725 && base_wz <= 0.0725,and nowhere else
+W1,wz_rad_s=1+2000ms,12.5,0,base_wz >= 0.95 && base_wz <= 1.05,turning at 1 rad/s within 5 %
+W2,wz_rad_s=1+2000ms,12.5,0,base_vx >= -0.0138 && base_vx <= 0.0138 && base_vy >= -0.0138 && base_vy <= 0.0138,without moving away
+S2,12.5+1400ms,end,0,base_wz >= -0.005 && base_wz <= 0.005 && fl_rad_s >= -0.05 && fl_rad_s <= 0.05,it stops

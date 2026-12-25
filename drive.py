@@ -7,7 +7,6 @@
 """
 import argparse
 import math
-import threading
 import time
 
 from open_robots import model, sim
@@ -50,9 +49,7 @@ def main():
                     run.step()
             view.sync()
             time.sleep(1 / 120)
-    for thread in threading.enumerate():    # MuJoCo does not wait for its window's thread; exiting before it crashes
-        if thread is not threading.current_thread():
-            thread.join(timeout=10)
+    sim.wait_for_window()
     print(f"window closed after {run.data.time:.1f} s of simulated time")
 
 

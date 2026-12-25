@@ -1,0 +1,10 @@
+# Forward, to the left, and turning: one at a time, with a stop after each.
+time_s,signal,value
+0.0,enable,1
+0.5,vx_m_s,0.4
+3.5,vx_m_s,0
+5.0,vy_m_s,0.4
+8.0,vy_m_s,0
+9.5,wz_rad_s,1
+12.5,wz_rad_s,0
+14.5,end,0

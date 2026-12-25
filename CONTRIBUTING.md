@@ -33,11 +33,18 @@ ctest --test-dir build --output-on-failure
 tests/vcan_check.sh build vcan0      # needs can-utils and a vcan0
 ```
 
+The base over CAN needs the build and the virtual environment:
+
+```bash
+tests/base_check.sh build            # in memory: graded, and the same twice
+tests/base_check.sh build vcan0      # on the bus, the controller in another process
+```
+
 `OR_ODRIVE_CROSSCHECK` downloads the codec that ODrive publishes and compares ours with it, message by message.
 
 ## Add or change a robot
 
-1. **Edit the profile, not the model.** `robots/<name>/profile.json` holds the numbers; `python -m open_robots.model <name>` writes the MuJoCo model from it.
+1. **Edit the profile, not the model.** `robots/<name>/profile.json` holds the numbers; `python -m open_robots.model <name>` writes the MuJoCo model and the C header from it.
 2. **Say where each number comes from.** Give its source, or mark it `estimate`.
 3. **Do not loosen a tolerance to make a run pass.** Find out why it fails, or say that it does.
 4. **Claim nothing stronger than the code.** What does not exist yet is marked *(planned)*.
